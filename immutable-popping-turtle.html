@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    :root {
+      --text-color: #1a1a1a;
+      --heading-color: #E67E22;
+      --link-color: #0066cc;
+      --code-bg: #f5f5f5;
+      --border-color: #ddd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-color);
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: #fff;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      color: var(--heading-color);
+      margin-top: 1.5em;
+      margin-bottom: 0.5em;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    h1 {
+      font-size: 2em;
+      border-bottom: 2px solid var(--heading-color);
+      padding-bottom: 0.3em;
+    }
+
+    h2 {
+      font-size: 1.75em;
+    }
+
+    h3 {
+      font-size: 1.5em;
+    }
+
+    h4 {
+      font-size: 1.25em;
+    }
+
+    p {
+      margin: 1em 0;
+    }
+
+    a {
+      color: var(--link-color);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      font-family: 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 0.9em;
+      background: var(--code-bg);
+      padding: 0.2em 0.4em;
+      border-radius: 3px;
+    }
+
+    pre {
+      background: var(--code-bg);
+      padding: 1em;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin: 1em 0;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      font-size: 0.875em;
+      line-height: 1.5;
+    }
+
+    blockquote {
+      margin: 1em 0;
+      padding: 0.5em 1em;
+      border-left: 4px solid var(--heading-color);
+      background: #f9f9f9;
+    }
+
+    blockquote p {
+      margin: 0.5em 0;
+    }
+
+    ul, ol {
+      margin: 1em 0;
+      padding-left: 2em;
+    }
+
+    li {
+      margin: 0.25em 0;
+    }
+
+    li > ul, li > ol {
+      margin: 0.25em 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1em 0;
+    }
+
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.75em;
+      text-align: left;
+    }
+
+    th {
+      background: var(--code-bg);
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    hr {
+      border: none;
+      border-top: 2px solid var(--border-color);
+      margin: 2em 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .task-list-item {
+      list-style: none;
+      margin-left: -1.5em;
+    }
+
+    .task-list-item input[type="checkbox"] {
+      margin-right: 0.5em;
+    }
+
+    del {
+      color: #999;
+    }
+
+    @media print {
+      body {
+        max-width: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+<h1>LSL University Network – Expanded Infrastructure Plan</h1>
+<h2>Context</h2>
+<p>The current <code>.pkt</code> file (<code>LSL_University_Network_completed_v1.pkt</code>) has 18 devices: 1 router (R1/2911), 4 access switches (SW-Admin/Faculty/Lab/Hostel), 1 server (SRV1), and 12 PCs (3 per dept). All core configs are done: VLANs 10/20/30/40, Router-on-a-Stick, DHCP, ACL ADMIN-PROTECT, router passwords, DNS+HTTP on server.</p>
+<p><strong>Goal:</strong> Expand to ~35 devices by adding a proper Distribution layer, wireless APs, internet cloud, a second server, more PCs, and completing missing features like NAT and VLAN 50 — making this a proper 3-tier hierarchical university network.</p>
+<hr>
+<h2>What's Missing from Current State vs. Full Design</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Current</th>
+<th>Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distribution switch</td>
+<td>❌ Missing</td>
+<td>✅ Add SW-DIST</td>
+</tr>
+<tr>
+<td>Wireless APs</td>
+<td>❌ Missing</td>
+<td>✅ Add AP1, AP2</td>
+</tr>
+<tr>
+<td>Internet/Cloud</td>
+<td>❌ Missing</td>
+<td>✅ Add Cloud + NAT</td>
+</tr>
+<tr>
+<td>VLAN 50 (Hostel WiFi)</td>
+<td>❌ Missing</td>
+<td>✅ Add VLAN 50</td>
+</tr>
+<tr>
+<td>PCs per dept</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Servers</td>
+<td>1 (DNS/HTTP)</td>
+<td>2 (+ FTP server)</td>
+</tr>
+<tr>
+<td>Wireless laptops</td>
+<td>0</td>
+<td>4 (2 per AP)</td>
+</tr>
+<tr>
+<td>Topology</td>
+<td>Flat (R1 → switches)</td>
+<td>Hierarchical (R1 → SW-DIST → switches)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>New Device List (52 total)</h2>
+<h3>Infrastructure</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Device</th>
+<th>Model</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>R1</td>
+<td>Cisco 2911</td>
+<td>Core router, ROAS, DHCP, NAT, ACL</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SW-DIST</td>
+<td>Cisco 2960-24TT</td>
+<td>Distribution switch (trunk aggregator)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>SW-Admin</td>
+<td>Cisco 2960-24TT</td>
+<td>Admin access switch</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SW-Faculty</td>
+<td>Cisco 2960-24TT</td>
+<td>Faculty access switch</td>
+</tr>
+<tr>
+<td>5</td>
+<td>SW-Lab</td>
+<td>Cisco 2960-24TT</td>
+<td>Lab/CS access switch</td>
+</tr>
+<tr>
+<td>6</td>
+<td>SW-Hostel</td>
+<td>Cisco 2960-24TT</td>
+<td>Hostel access switch</td>
+</tr>
+<tr>
+<td>7</td>
+<td>SW-Library</td>
+<td>Cisco 2960-24TT</td>
+<td>Library access switch (NEW)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>SW-IT</td>
+<td>Cisco 2960-24TT</td>
+<td>IT Dept access switch (NEW)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>SW-Mgmt</td>
+<td>Cisco 2960-24TT</td>
+<td>Management/Principal switch (NEW)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Cloud</td>
+<td>Cloud-PT</td>
+<td>Simulates ISP/Internet</td>
+</tr>
+</tbody>
+</table>
+<h3>Servers</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Device</th>
+<th>Model</th>
+<th>IP</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>11</td>
+<td>SRV1</td>
+<td>Server-PT</td>
+<td>192.168.10.100</td>
+<td>DNS / HTTP / Web</td>
+</tr>
+<tr>
+<td>12</td>
+<td>SRV2</td>
+<td>Server-PT</td>
+<td>192.168.10.101</td>
+<td>FTP / File server (NEW)</td>
+</tr>
+</tbody>
+</table>
+<h3>End Devices — Existing Departments (5 PCs each)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Device</th>
+<th>VLAN</th>
+<th>IP</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13–17</td>
+<td>Admin-PC1–5</td>
+<td>10</td>
+<td>DHCP .11–.15</td>
+</tr>
+<tr>
+<td>18–22</td>
+<td>Faculty-PC1–5</td>
+<td>20</td>
+<td>DHCP .11–.15</td>
+</tr>
+<tr>
+<td>23–27</td>
+<td>Lab-PC1–5</td>
+<td>30</td>
+<td>DHCP .11–.15</td>
+</tr>
+<tr>
+<td>28–32</td>
+<td>Hostel-PC1–5</td>
+<td>40</td>
+<td>DHCP .11–.15</td>
+</tr>
+</tbody>
+</table>
+<h3>End Devices — New Departments (NEW)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Device</th>
+<th>VLAN</th>
+<th>IP</th>
+<th>Dept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>33–37</td>
+<td>Library-PC1–5</td>
+<td>60</td>
+<td>DHCP .11–.15</td>
+<td>Library</td>
+</tr>
+<tr>
+<td>38–42</td>
+<td>IT-PC1–5</td>
+<td>70</td>
+<td>DHCP .11–.15</td>
+<td>IT Dept</td>
+</tr>
+<tr>
+<td>43–45</td>
+<td>Mgmt-PC1–3</td>
+<td>80</td>
+<td>DHCP .11–.13</td>
+<td>Management</td>
+</tr>
+</tbody>
+</table>
+<h3>Wireless (NEW)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Device</th>
+<th>Model</th>
+<th>SSID</th>
+<th>VLAN</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>46</td>
+<td>AP1</td>
+<td>WRT300N</td>
+<td>LSL_Students</td>
+<td>30</td>
+</tr>
+<tr>
+<td>47</td>
+<td>AP2</td>
+<td>WRT300N</td>
+<td>LSL_Hostel</td>
+<td>50</td>
+</tr>
+<tr>
+<td>48</td>
+<td>AP3</td>
+<td>WRT300N</td>
+<td>LSL_Library</td>
+<td>60</td>
+</tr>
+<tr>
+<td>49</td>
+<td>AP4</td>
+<td>WRT300N</td>
+<td>LSL_Guest</td>
+<td>90</td>
+</tr>
+<tr>
+<td>50–51</td>
+<td>Laptop1–2</td>
+<td>Laptop-PT</td>
+<td>LSL_Students clients</td>
+<td>30</td>
+</tr>
+<tr>
+<td>52</td>
+<td>Laptop3</td>
+<td>Laptop-PT</td>
+<td>LSL_Hostel client</td>
+<td>50</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>Expanded Topology (Logical)</h2>
+<pre><code>                         [Cloud/Internet]
+                                |
+                          [R1 – Cisco 2911]
+                                |  (Gi0/0 → SW-DIST trunk, all VLANs)
+                         [SW-DIST – 2960]
+          /        /        |        |        \       \       \
+    [SW-Admin] [SW-Faculty] [SW-Lab] [SW-Hostel] [SW-Library] [SW-IT] [SW-Mgmt]
+    VLAN 10    VLAN 20     VLAN 30   VLAN 40    VLAN 60      VLAN 70  VLAN 80
+    |||||      |||||       |||||     |||||       |||||         |||||    |||
+   5 PCs      5 PCs       5 PCs    5 PCs       5 PCs         5 PCs   3 PCs
+    |                      |  |       |            |
+   SRV1                  AP1 5PCs   AP2           AP3
+   SRV2               (L1,L2)      (L3)
+                                              AP4 (Guest VLAN 90)
+</code></pre>
+<p><strong>Key topology changes:</strong></p>
+<ul>
+<li>SW-Hostel now connects up to SW-DIST (not sideways to SW-Lab)</li>
+<li>3 new access switches: SW-Library, SW-IT, SW-Mgmt</li>
+<li>All 7 access switches hang off SW-DIST (use Fa0/1–Fa0/7)</li>
+<li>4 wireless APs: Students, Hostel, Library, Guest</li>
+</ul>
+<hr>
+<h2>IP Addressing – Expanded (9 VLANs)</h2>
+<table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>Dept</th>
+<th>Subnet</th>
+<th>Gateway</th>
+<th>DHCP Range</th>
+<th>Static Devices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>Admin</td>
+<td>192.168.10.0/24</td>
+<td>192.168.10.1</td>
+<td>.11–.254</td>
+<td>SRV1: .100, SRV2: .101</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Faculty</td>
+<td>192.168.20.0/24</td>
+<td>192.168.20.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Lab/Students</td>
+<td>192.168.30.0/24</td>
+<td>192.168.30.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+<tr>
+<td>40</td>
+<td>Hostel (wired)</td>
+<td>192.168.40.0/24</td>
+<td>192.168.40.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+<tr>
+<td>50</td>
+<td>Hostel (WiFi)</td>
+<td>192.168.50.0/24</td>
+<td>192.168.50.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+<tr>
+<td>60</td>
+<td>Library</td>
+<td>192.168.60.0/24</td>
+<td>192.168.60.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+<tr>
+<td>70</td>
+<td>IT Dept</td>
+<td>192.168.70.0/24</td>
+<td>192.168.70.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+<tr>
+<td>80</td>
+<td>Management</td>
+<td>192.168.80.0/24</td>
+<td>192.168.80.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+<tr>
+<td>90</td>
+<td>Guest WiFi</td>
+<td>192.168.90.0/24</td>
+<td>192.168.90.1</td>
+<td>.11–.254</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>Phase-by-Phase Build Plan (in Cisco Packet Tracer)</h2>
+<h3>Phase 1 – Update Topology (Device Placement)</h3>
+<ol>
+<li><strong>Add SW-DIST</strong> (2960-24TT) — place between R1 and the 4 access switches</li>
+<li><strong>Add Cloud-PT</strong> — place above/beside R1</li>
+<li><strong>Add SRV2</strong> (Server-PT) — place near SRV1, connected to SW-Admin</li>
+<li><strong>Add AP1</strong> near SW-Lab, <strong>AP2</strong> near SW-Hostel</li>
+<li><strong>Add 2 more PCs</strong> to each department (PC4, PC5)</li>
+<li><strong>Add 4 Laptops</strong> — 2 per AP (remove Ethernet card, add WPC300N wireless NIC)</li>
+</ol>
+<h3>Phase 2 – Re-Cable (Updated Connections)</h3>
+<table>
+<thead>
+<tr>
+<th>From</th>
+<th>Port</th>
+<th>To</th>
+<th>Port</th>
+<th>Cable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Gi0/0</td>
+<td>SW-DIST</td>
+<td>Gi0/1</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/1</td>
+<td>Cloud</td>
+<td>Coax/Serial</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-DIST</td>
+<td>Fa0/1</td>
+<td>SW-Admin</td>
+<td>Gi0/1</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-DIST</td>
+<td>Fa0/2</td>
+<td>SW-Faculty</td>
+<td>Gi0/1</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-DIST</td>
+<td>Fa0/3</td>
+<td>SW-Lab</td>
+<td>Gi0/1</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-DIST</td>
+<td>Fa0/4</td>
+<td>SW-Hostel</td>
+<td>Gi0/1</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-Admin</td>
+<td>Fa0/4, 0/5</td>
+<td>Admin-PC4, PC5</td>
+<td>Fe0</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-Admin</td>
+<td>Fa0/22</td>
+<td>SRV2</td>
+<td>Fe0</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-Faculty</td>
+<td>Fa0/4, 0/5</td>
+<td>Faculty-PC4, PC5</td>
+<td>Fe0</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-Lab</td>
+<td>Fa0/4, 0/5</td>
+<td>Lab-PC4, PC5</td>
+<td>Fe0</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-Lab</td>
+<td>Fa0/6</td>
+<td>AP1</td>
+<td>Port 1</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-Hostel</td>
+<td>Fa0/4, 0/5</td>
+<td>Hostel-PC4, PC5</td>
+<td>Fe0</td>
+<td>Straight-Through</td>
+</tr>
+<tr>
+<td>SW-Hostel</td>
+<td>Fa0/6</td>
+<td>AP2</td>
+<td>Port 1</td>
+<td>Straight-Through</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Remove the old direct links from R1 to SW-Admin/Lab/Faculty. Remove SW-Lab → SW-Hostel crossover.</p>
+</blockquote>
+<h3>Phase 3 – Configure SW-DIST (New)</h3>
+<pre><code>enable
+configure terminal
+hostname SW-DIST
+
+vlan 10
+ name Admin
+vlan 20
+ name Faculty
+vlan 30
+ name Lab
+vlan 40
+ name Hostel
+vlan 50
+ name HostelWiFi
+vlan 60
+ name Library
+vlan 70
+ name IT-Dept
+vlan 80
+ name Management
+vlan 90
+ name GuestWiFi
+exit
+
+! Trunk to R1
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80,90
+ exit
+
+! Trunk to SW-Admin (VLAN 10)
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10
+ exit
+! Trunk to SW-Faculty (VLAN 20)
+interface FastEthernet0/2
+ switchport mode trunk
+ switchport trunk allowed vlan 20
+ exit
+! Trunk to SW-Lab (VLAN 30)
+interface FastEthernet0/3
+ switchport mode trunk
+ switchport trunk allowed vlan 30
+ exit
+! Trunk to SW-Hostel (VLAN 40,50)
+interface FastEthernet0/4
+ switchport mode trunk
+ switchport trunk allowed vlan 40,50
+ exit
+! Trunk to SW-Library (VLAN 60)
+interface FastEthernet0/5
+ switchport mode trunk
+ switchport trunk allowed vlan 60
+ exit
+! Trunk to SW-IT (VLAN 70)
+interface FastEthernet0/6
+ switchport mode trunk
+ switchport trunk allowed vlan 70
+ exit
+! Trunk to SW-Mgmt (VLAN 80)
+interface FastEthernet0/7
+ switchport mode trunk
+ switchport trunk allowed vlan 80
+ exit
+
+end
+write memory
+</code></pre>
+<h3>Phase 4 – Update Access Switches</h3>
+<p><strong>SW-Admin</strong> — change uplink from R1 to SW-DIST, add ports 4–5 for new PCs, add Fa0/22 for SRV2:</p>
+<pre><code>! Change trunk to SW-DIST (already Gi0/1, no change needed to trunk config)
+interface range FastEthernet0/4-5
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface FastEthernet0/22
+ switchport mode access
+ switchport access vlan 10
+ exit
+end
+write memory
+</code></pre>
+<p><strong>SW-Faculty</strong> — add ports 4–5:</p>
+<pre><code>interface range FastEthernet0/4-5
+ switchport mode access
+ switchport access vlan 20
+ exit
+end
+write memory
+</code></pre>
+<p><strong>SW-Lab</strong> — add ports 4–5 for PCs, port 6 for AP1 (VLAN 30):</p>
+<pre><code>interface range FastEthernet0/4-5
+ switchport mode access
+ switchport access vlan 30
+ exit
+interface FastEthernet0/6
+ switchport mode access
+ switchport access vlan 30
+ exit
+! Remove old trunk to SW-Hostel on Gi0/2
+interface GigabitEthernet0/2
+ no switchport mode trunk
+ shutdown
+ exit
+end
+write memory
+</code></pre>
+<p><strong>SW-Hostel</strong> — change uplink from SW-Lab to SW-DIST (now on Gi0/1), add ports 4–5, port 6 for AP2 (VLAN 40):</p>
+<pre><code>! Old uplink was on Gi0/2 (from SW-Lab), new is Gi0/1 (to SW-DIST)
+no interface GigabitEthernet0/2
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 40,50
+ exit
+interface range FastEthernet0/4-5
+ switchport mode access
+ switchport access vlan 40
+ exit
+interface FastEthernet0/6
+ switchport mode access
+ switchport access vlan 40
+ exit
+end
+write memory
+</code></pre>
+<h3>Phase 5 – Update Router R1</h3>
+<pre><code>enable
+configure terminal
+
+! Remove old multi-interface config (was Gi0/0 → Admin, Gi0/1 → Lab, Gi0/2 → Faculty)
+! Now ALL VLANs go through single Gi0/0 trunk to SW-DIST
+
+interface GigabitEthernet0/0
+ no ip address
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ ip access-group ADMIN-PROTECT in
+ ip nat inside
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.30
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.40
+ encapsulation dot1Q 40
+ ip address 192.168.40.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.50
+ encapsulation dot1Q 50
+ ip address 192.168.50.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+! Internet uplink
+interface GigabitEthernet0/1
+ ip address dhcp
+ ip nat outside
+ no shutdown
+ exit
+
+! Remove old sub-interfaces that are no longer needed
+no interface GigabitEthernet0/1.30
+no interface GigabitEthernet0/1.40
+no interface GigabitEthernet0/2.20
+
+! Add VLAN 50 DHCP pool
+ip dhcp excluded-address 192.168.50.1 192.168.50.10
+ip dhcp pool HOSTELWIFI
+ network 192.168.50.0 255.255.255.0
+ default-router 192.168.50.1
+ dns-server 192.168.10.100
+ exit
+
+! NAT
+access-list 1 permit 192.168.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
+
+end
+write memory
+</code></pre>
+<h3>Phase 6 – Configure SRV2 (FTP Server)</h3>
+<ul>
+<li>Static IP: <code>192.168.10.101</code> / mask <code>255.255.255.0</code> / GW <code>192.168.10.1</code> / DNS <code>192.168.10.100</code></li>
+<li>Services → FTP: Turn ON, add user <code>admin</code> / password <code>admin</code></li>
+<li>Services → HTTP: Can be OFF (SRV1 handles web)</li>
+</ul>
+<h3>Phase 7 – Configure New Department Switches (Library, IT, Management)</h3>
+<p><strong>SW-Library</strong> (VLAN 60, connect to SW-DIST Fa0/5):</p>
+<pre><code>enable
+configure terminal
+hostname SW-Library
+vlan 60
+ name Library
+exit
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 60
+ exit
+interface range FastEthernet0/1-5
+ switchport mode access
+ switchport access vlan 60
+ exit
+! Port for AP3 (Library WiFi)
+interface FastEthernet0/6
+ switchport mode access
+ switchport access vlan 60
+ exit
+end
+write memory
+</code></pre>
+<p><strong>SW-IT</strong> (VLAN 70, connect to SW-DIST Fa0/6):</p>
+<pre><code>enable
+configure terminal
+hostname SW-IT
+vlan 70
+ name IT-Dept
+exit
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 70
+ exit
+interface range FastEthernet0/1-5
+ switchport mode access
+ switchport access vlan 70
+ exit
+end
+write memory
+</code></pre>
+<p><strong>SW-Mgmt</strong> (VLAN 80, connect to SW-DIST Fa0/7):</p>
+<pre><code>enable
+configure terminal
+hostname SW-Mgmt
+vlan 80
+ name Management
+exit
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 80
+ exit
+interface range FastEthernet0/1-3
+ switchport mode access
+ switchport access vlan 80
+ exit
+end
+write memory
+</code></pre>
+<h3>Phase 8 – Update Router R1 (Add New VLANs)</h3>
+<p>Add these sub-interfaces to the existing R1 config after the existing .40/.50:</p>
+<pre><code>interface GigabitEthernet0/0.60
+ encapsulation dot1Q 60
+ ip address 192.168.60.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.70
+ encapsulation dot1Q 70
+ ip address 192.168.70.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.80
+ encapsulation dot1Q 80
+ ip address 192.168.80.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+interface GigabitEthernet0/0.90
+ encapsulation dot1Q 90
+ ip address 192.168.90.1 255.255.255.0
+ ip nat inside
+ no shutdown
+ exit
+
+! Add DHCP pools for new VLANs
+ip dhcp excluded-address 192.168.60.1 192.168.60.10
+ip dhcp pool LIBRARY
+ network 192.168.60.0 255.255.255.0
+ default-router 192.168.60.1
+ dns-server 192.168.10.100
+ exit
+
+ip dhcp excluded-address 192.168.70.1 192.168.70.10
+ip dhcp pool ITDEPT
+ network 192.168.70.0 255.255.255.0
+ default-router 192.168.70.1
+ dns-server 192.168.10.100
+ exit
+
+ip dhcp excluded-address 192.168.80.1 192.168.80.10
+ip dhcp pool MANAGEMENT
+ network 192.168.80.0 255.255.255.0
+ default-router 192.168.80.1
+ dns-server 192.168.10.100
+ exit
+
+ip dhcp excluded-address 192.168.90.1 192.168.90.10
+ip dhcp pool GUEST
+ network 192.168.90.0 255.255.255.0
+ default-router 192.168.90.1
+ dns-server 8.8.8.8
+ exit
+
+! Update ACL — also block new depts from Admin as needed
+ip access-list extended ADMIN-PROTECT
+ deny ip 192.168.30.0 0.0.0.255 192.168.10.0 0.0.0.255
+ deny ip 192.168.40.0 0.0.0.255 192.168.10.0 0.0.0.255
+ deny ip 192.168.90.0 0.0.0.255 192.168.10.0 0.0.0.255
+ permit ip any any
+ exit
+
+! Block Guest WiFi from all internal subnets
+ip access-list extended GUEST-ISOLATE
+ deny ip 192.168.90.0 0.0.0.255 192.168.0.0 0.0.255.255
+ permit ip 192.168.90.0 0.0.0.255 any
+ exit
+
+interface GigabitEthernet0/0.90
+ ip access-group GUEST-ISOLATE in
+ exit
+
+end
+write memory
+</code></pre>
+<h3>Phase 9 – Configure Wireless APs</h3>
+<p><strong>AP1</strong> (near SW-Lab, on VLAN 30):</p>
+<ul>
+<li>SSID: <code>LSL_Students</code> | WPA2-PSK | Passphrase: <code>LSLstudent2026</code></li>
+<li>Connect AP1 to SW-Lab Fa0/6</li>
+</ul>
+<p><strong>AP2</strong> (near SW-Hostel, on VLAN 40/50):</p>
+<ul>
+<li>SSID: <code>LSL_Hostel</code> | WPA2-PSK | Passphrase: <code>LSLhostel2026</code></li>
+<li>Connect AP2 to SW-Hostel Fa0/6</li>
+</ul>
+<p><strong>AP3</strong> (near SW-Library, on VLAN 60):</p>
+<ul>
+<li>SSID: <code>LSL_Library</code> | WPA2-PSK | Passphrase: <code>LSLlibrary2026</code></li>
+<li>Connect AP3 to SW-Library Fa0/6</li>
+</ul>
+<p><strong>AP4</strong> (near entrance/canteen, on VLAN 90 — Guest):</p>
+<ul>
+<li>SSID: <code>LSL_Guest</code> | WPA2-PSK | Passphrase: <code>LSLguest2026</code></li>
+<li>Connect AP4 directly to SW-DIST on a dedicated access port set to VLAN 90</li>
+</ul>
+<p><strong>Wireless Laptops:</strong></p>
+<ol>
+<li>Click laptop → Physical tab</li>
+<li>Power off → Remove Ethernet NIC → Add WPC300N wireless NIC → Power on</li>
+<li>Config → Wireless → Select SSID → Enter passphrase</li>
+<li>Desktop → IP Config → DHCP</li>
+</ol>
+<h3>Phase 10 – Port Security (Bonus, on All Access Switches)</h3>
+<p>Add to each access switch on wired PC ports:</p>
+<pre><code>interface range FastEthernet0/1-5
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security violation shutdown
+ exit
+</code></pre>
+<hr>
+<h2>Updated IP Addressing Table</h2>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Interface</th>
+<th>IP</th>
+<th>GW</th>
+<th>DNS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>Gi0/0.10</td>
+<td>192.168.10.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.20</td>
+<td>192.168.20.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.30</td>
+<td>192.168.30.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.40</td>
+<td>192.168.40.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.50</td>
+<td>192.168.50.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.60</td>
+<td>192.168.60.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.70</td>
+<td>192.168.70.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.80</td>
+<td>192.168.80.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/0.90</td>
+<td>192.168.90.1/24</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>Gi0/1</td>
+<td>DHCP (from Cloud)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SRV1</td>
+<td>Fe0</td>
+<td>192.168.10.100/24</td>
+<td>192.168.10.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>SRV2</td>
+<td>Fe0</td>
+<td>192.168.10.101/24</td>
+<td>192.168.10.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Admin-PC1–5</td>
+<td>Fe0</td>
+<td>DHCP (.11–.15)</td>
+<td>192.168.10.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Faculty-PC1–5</td>
+<td>Fe0</td>
+<td>DHCP (.11–.15)</td>
+<td>192.168.20.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Lab-PC1–5</td>
+<td>Fe0</td>
+<td>DHCP (.11–.15)</td>
+<td>192.168.30.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Hostel-PC1–5</td>
+<td>Fe0</td>
+<td>DHCP (.11–.15)</td>
+<td>192.168.40.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Library-PC1–5</td>
+<td>Fe0</td>
+<td>DHCP (.11–.15)</td>
+<td>192.168.60.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>IT-PC1–5</td>
+<td>Fe0</td>
+<td>DHCP (.11–.15)</td>
+<td>192.168.70.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Mgmt-PC1–3</td>
+<td>Fe0</td>
+<td>DHCP (.11–.13)</td>
+<td>192.168.80.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Laptop1–2</td>
+<td>Wireless</td>
+<td>DHCP from VLAN30</td>
+<td>192.168.30.1</td>
+<td>192.168.10.100</td>
+</tr>
+<tr>
+<td>Laptop3</td>
+<td>Wireless</td>
+<td>DHCP from VLAN50</td>
+<td>192.168.50.1</td>
+<td>192.168.10.100</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>Files to Update</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>by_me_cisco/LSL_University_Network_completed_v1.pkt</code></td>
+<td>Primary file — rebuild with expanded topology</td>
+</tr>
+<tr>
+<td><code>LSL University Smart College Network/Core-Router.cfg</code></td>
+<td>Add VLAN 50 sub-interface + NAT config</td>
+</tr>
+<tr>
+<td><code>LSL University Smart College Network/SW-DIST.cfg</code></td>
+<td>New file — distribution switch config</td>
+</tr>
+<tr>
+<td><code>output/LSL_University_Network/ip_addressing_table.txt</code></td>
+<td>Add new devices</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>Verification Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Command</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Admin ↔ Faculty (inter-VLAN)</td>
+<td><code>ping 192.168.20.11</code> from Admin-PC1</td>
+<td>Reply</td>
+</tr>
+<tr>
+<td>Admin ↔ Library (inter-VLAN)</td>
+<td><code>ping 192.168.60.11</code> from Admin-PC1</td>
+<td>Reply</td>
+</tr>
+<tr>
+<td>Lab → Admin (ACL block)</td>
+<td><code>ping 192.168.10.11</code> from Lab-PC1</td>
+<td>Timeout</td>
+</tr>
+<tr>
+<td>Hostel → Admin (ACL block)</td>
+<td><code>ping 192.168.10.11</code> from Hostel-PC1</td>
+<td>Timeout</td>
+</tr>
+<tr>
+<td>Guest → Admin (ACL block)</td>
+<td><code>ping 192.168.10.11</code> from AP4 client</td>
+<td>Timeout</td>
+</tr>
+<tr>
+<td>Guest → internal (isolated)</td>
+<td><code>ping 192.168.20.11</code> from Guest laptop</td>
+<td>Timeout</td>
+</tr>
+<tr>
+<td>IT PC ↔ Faculty PC</td>
+<td><code>ping 192.168.20.11</code> from IT-PC1</td>
+<td>Reply</td>
+</tr>
+<tr>
+<td>Mgmt ↔ Admin (permitted)</td>
+<td><code>ping 192.168.10.11</code> from Mgmt-PC1</td>
+<td>Reply</td>
+</tr>
+<tr>
+<td>Any PC → SRV1</td>
+<td><code>ping 192.168.10.100</code></td>
+<td>Reply</td>
+</tr>
+<tr>
+<td>Any PC → SRV2 (FTP)</td>
+<td><code>ping 192.168.10.101</code></td>
+<td>Reply</td>
+</tr>
+<tr>
+<td>DHCP on new depts</td>
+<td><code>ipconfig</code> on Library/IT/Mgmt PCs</td>
+<td>IP in correct subnet (.60/.70/.80)</td>
+</tr>
+<tr>
+<td>Wireless Students</td>
+<td>Laptop1 ping Lab-PC1</td>
+<td>Reply (same VLAN 30)</td>
+</tr>
+<tr>
+<td>Wireless Library</td>
+<td>Library WiFi laptop ping Library-PC1</td>
+<td>Reply</td>
+</tr>
+<tr>
+<td>Web browser</td>
+<td><code>http://192.168.10.100</code></td>
+<td>"Welcome to LSL University!"</td>
+</tr>
+<tr>
+<td>R1 interfaces</td>
+<td><code>show ip interface brief</code> on R1</td>
+<td>All 9 sub-ints up/up</td>
+</tr>
+<tr>
+<td>VLANs</td>
+<td><code>show vlan brief</code> on SW-DIST</td>
+<td>VLANs 10,20,30,40,50,60,70,80,90 active</td>
+</tr>
+<tr>
+<td>DHCP bindings</td>
+<td><code>show ip dhcp binding</code> on R1</td>
+<td>All PCs listed with IPs</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
